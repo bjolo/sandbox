@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      message:
+        description: 'Custom message to display'
+        required: false
+        default: 'Manual run triggered'
+      debug:
+        description: 'Enable debug output'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Display run info
+        run: |
+          echo "Repository: ${{ github.repository }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Commit: ${{ github.sha }}"
+          echo "Event: ${{ github.event_name }}"
+          echo "Runner OS: ${{ runner.os }}"
+
+      - name: Manual trigger message
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          echo "Message: ${{ inputs.message }}"
+          echo "Debug mode: ${{ inputs.debug }}"
+
+      - name: Debug info
+        if: inputs.debug == true
+        run: |
+          echo "=== Environment Variables ==="
+          env | sort
+          echo ""
+          echo "=== Directory Structure ==="
+          ls -la
+          echo ""
+          echo "=== Git Info ==="
+          git log --oneline -5
+
+      - name: List repository contents
+        run: |
+          echo "=== Repository Files ==="
+          find . -type f -not -path './.git/*' | head -50
+
+      - name: Run tests (placeholder)
+        run: |
+          echo "Add your test commands here"
+          echo "Example: npm test, pytest, go test, etc."
+
+      - name: Build check (placeholder)
+        run: |
+          echo "Add your build commands here"
+          echo "Example: npm run build, make, go build, etc."
